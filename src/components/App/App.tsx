@@ -1,49 +1,41 @@
 import React from 'react';
-import { SceneApp, useSceneApp } from '@grafana/scenes';
 import { AppRootProps } from '@grafana/data';
 import { config } from '@grafana/runtime';
-import { Alert } from '@grafana/ui';
-import { DATASOURCE_REF } from '../../constants';
+import { SceneApp, useSceneApp } from '@grafana/scenes';
+import { Alert, TextLink } from '@grafana/ui';
+import { AppSettings, DEFAULT_SETTINGS } from '../../constants';
+import { HOSTMAP_PANEL_ID } from '../../scenes/hexmap';
+import { getPages } from '../../scenes/pages';
 import { PluginPropsContext } from '../../utils/utils.plugin';
-import { helloWorldPage } from '../../pages/HelloWorld/helloWorldPage';
-import { homePage } from '../../pages/Home/homePage';
-import { withDrilldownPage } from '../../pages/WithDrilldown/withDrilldownPage';
-import { withTabsPage } from '../../pages/WithTabs/withTabsPage';
 
-function getSceneApp() {
-  return new SceneApp({
-    pages: [helloWorldPage, homePage, withDrilldownPage, withTabsPage],
-    urlSyncOptions: {
-      updateUrlOnInit: true,
-      createBrowserHistorySteps: true,
-    },
-  });
-}
-
-function AppWithScenes() {
-  const scene = useSceneApp(getSceneApp);
-
+function AppWithScenes({ settings }: { settings: AppSettings }) {
+  const nodeLabel = settings.nodeExporterNodeLabel || DEFAULT_SETTINGS.nodeExporterNodeLabel;
+  const scene = useSceneApp(
+    () =>
+      new SceneApp({
+        pages: getPages(nodeLabel),
+        urlSyncOptions: { updateUrlOnInit: true, createBrowserHistorySteps: true },
+      })
+  );
   return (
     <>
-      {!config.datasources[DATASOURCE_REF.uid] && (
-        <Alert title={`Missing ${DATASOURCE_REF.uid} datasource`}>
-          These demos depend on <b>testdata</b> datasource: <code>{JSON.stringify(DATASOURCE_REF)}</code>. See{' '}
-          <a href="https://github.com/grafana/grafana/tree/main/devenv#set-up-your-development-environment">
-            https://github.com/grafana/grafana/tree/main/devenv#set-up-your-development-environment
-          </a>{' '}
-          for more details.
+      {/* isPanelPluginInstalled is missing from older Grafana 13 runtimes. */}
+      {/* eslint-disable-next-line @typescript-eslint/no-deprecated */}
+      {!config.panels[HOSTMAP_PANEL_ID] && (
+        <Alert severity="warning" title="Hostmap panel is not installed">
+          The node maps use the Hostmap panel plugin. Install it from the{' '}
+          <TextLink href={`/plugins/${HOSTMAP_PANEL_ID}`}>plugin catalog</TextLink>.
         </Alert>
       )}
-
       <scene.Component model={scene} />
     </>
   );
 }
 
-function App(props: AppRootProps) {
+function App(props: AppRootProps<AppSettings>) {
   return (
     <PluginPropsContext.Provider value={props}>
-      <AppWithScenes />
+      <AppWithScenes settings={props.meta.jsonData ?? {}} />
     </PluginPropsContext.Provider>
   );
 }

@@ -1,33 +1,35 @@
 import { test, expect } from './fixtures';
 import { ROUTES } from '../src/constants';
 
-test.describe('navigating app', () => {
-  test('page Hello World should render successfully', async ({ gotoPage, page }) => {
-    await gotoPage(`/${ROUTES.HelloWorld}`);
-    await expect(page.getByText('Hello world panel')).toBeVisible();
+test.describe('nodes page', () => {
+  test('draws the nodes with the hostmap panel', async ({ gotoPage, page }) => {
+    await gotoPage(`/${ROUTES.Nodes}`);
+    await expect(page.getByText('CPU usage by node')).toBeVisible();
+    await expect(page.locator('svg polygon').first()).toBeAttached();
   });
 
-  test('page With Tabs should render successfully', async ({ gotoPage, page }) => {
-    await gotoPage(`/${ROUTES.WithTabs}`);
-    await expect(page.getByText('This scene showcases a basic tabs functionality.')).toBeVisible();
+  test('follows the metric picker', async ({ gotoPage, page }) => {
+    await gotoPage(`/${ROUTES.Nodes}?var-metric=pods`);
+    await expect(page.getByText('Pods per node by node')).toBeVisible();
   });
 
-  test('page Home should support an id parameter', async ({ gotoPage, page }) => {
-    await gotoPage(`/${ROUTES.Home}`);
-    await expect(
-      page.getByText(
-        'This scene showcases a basic scene functionality, including query runner, variable and a custom scene object.'
-      )
-    ).toBeVisible();
-  });
+  test('drills down into a node from the table', async ({ gotoPage, page }) => {
+    await gotoPage(`/${ROUTES.Nodes}`);
+    const link = page.getByRole('link', { name: /^gke-prod-/ }).first();
+    const node = (await link.innerText()).trim();
+    await link.click();
 
-  test('page With Drilldown should render sucessfully', async ({ gotoPage, page }) => {
-    // wait for page to successfully render
-    await gotoPage(`/${ROUTES.WithDrilldown}`);
-    await expect(
-      page.getByText(
-        'This scene showcases a basic drilldown functionality. Interact with room to see room details scene.'
-      )
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: node })).toBeVisible();
+    await expect(page.getByTestId('data-testid node-info')).toContainText('Kubelet');
+
+    await page.getByRole('tab', { name: 'Pods' }).click();
+    await expect(page.getByText('CPU requests by namespace')).toBeVisible();
+    await expect(page.getByRole('gridcell', { name: 'DaemonSet' }).first()).toBeVisible();
   });
+});
+
+test('packing page shows node packing', async ({ gotoPage, page }) => {
+  await gotoPage(`/${ROUTES.Packing}`);
+  await expect(page.getByText('Idle CPU requests')).toBeVisible();
+  await expect(page.getByText('Node packing by node')).toBeVisible();
 });

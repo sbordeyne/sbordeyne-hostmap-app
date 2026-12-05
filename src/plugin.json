@@ -4,10 +4,11 @@
   "name": "Hostmap",
   "id": "sbordeyne-hostmap-app",
   "info": {
-    "keywords": ["app"],
-    "description": "",
+    "keywords": ["app", "hostmap", "kubernetes", "nodes", "infrastructure", "drilldown"],
+    "description": "Explore Kubernetes nodes on a hex map: pick a metric, group and filter nodes, drill into what runs on each node and how tightly nodes are packed.",
     "author": {
-      "name": "Sbordeyne"
+      "name": "Simon Bordeyne",
+      "url": "https://github.com/sbordeyne"
     },
     "logos": {
       "small": "img/logo.svg",
@@ -15,40 +16,38 @@
     },
     "screenshots": [],
     "version": "%VERSION%",
-    "updated": "%TODAY%"
+    "updated": "%TODAY%",
+    "links": [
+      {
+        "name": "Source",
+        "url": "https://github.com/sbordeyne/sbordeyne-hostmap-app"
+      }
+    ]
   },
   "includes": [
     {
       "type": "page",
-      "name": "Home",
-      "path": "/a/%PLUGIN_ID%/home",
+      "name": "Nodes",
+      "path": "/a/%PLUGIN_ID%/nodes",
       "addToNav": true,
       "defaultNav": true
     },
     {
       "type": "page",
-      "name": "Page with tabs",
-      "path": "/a/%PLUGIN_ID%/page-with-tabs",
-      "addToNav": true,
-      "defaultNav": false
-    },
-    {
-      "type": "page",
-      "name": "Page with drilldown",
-      "path": "/a/%PLUGIN_ID%/page-with-drilldown",
-      "addToNav": true,
-      "defaultNav": false
-    },
-    {
-      "type": "page",
-      "name": "Hello world",
-      "path": "/a/%PLUGIN_ID%/hello-world",
+      "name": "Packing",
+      "path": "/a/%PLUGIN_ID%/packing",
       "addToNav": true,
       "defaultNav": false
     }
   ],
   "dependencies": {
-    "grafanaDependency": ">=13.2.0",
-    "plugins": []
+    "grafanaDependency": ">=13.0.0",
+    "plugins": [
+      {
+        "id": "sbordeyne-hostmap-panel",
+        "type": "panel",
+        "name": "Hostmap"
+      }
+    ]
   }
 }
