@@ -4,7 +4,14 @@
   "name": "Hostmap",
   "id": "sbordeyne-hostmap-app",
   "info": {
-    "keywords": ["app", "hostmap", "kubernetes", "nodes", "infrastructure", "drilldown"],
+    "keywords": [
+      "app",
+      "hostmap",
+      "kubernetes",
+      "nodes",
+      "infrastructure",
+      "drilldown"
+    ],
     "description": "Explore Kubernetes nodes on a hex map: pick a metric, group and filter nodes, drill into what runs on each node and how tightly nodes are packed.",
     "author": {
       "name": "Simon Bordeyne",
@@ -14,7 +21,24 @@
       "small": "img/logo.svg",
       "large": "img/logo.svg"
     },
-    "screenshots": [],
+    "screenshots": [
+      {
+        "name": "Nodes",
+        "path": "img/screenshots/nodes.png"
+      },
+      {
+        "name": "Node overview",
+        "path": "img/screenshots/node.png"
+      },
+      {
+        "name": "Pods on a node",
+        "path": "img/screenshots/node-pods.png"
+      },
+      {
+        "name": "Packing",
+        "path": "img/screenshots/packing.png"
+      }
+    ],
     "version": "%VERSION%",
     "updated": "%TODAY%",
     "links": [
