@@ -1,24 +1,38 @@
-# Grafana Scenes App Plugin Template
+# Hostmap app
 
-This template is a starting point for building an app plugin with [scenes](https://grafana.com/developers/scenes) for Grafana.
+Grafana app plugin to explore Kubernetes nodes on a hex map: pick a metric, group and filter nodes, then drill into a node to see what runs on it and how tightly nodes are packed. User documentation is in [src/README.md](./src/README.md).
 
-## What are Grafana app plugins?
+The maps are drawn by the [Hostmap panel](https://github.com/sbordeyne/sbordeyne-hostmap-panel) plugin, declared as a dependency.
 
-App plugins can let you create a custom out-of-the-box monitoring experience by custom pages, nested datasources and panel plugins.
+## How it fits together
 
-## What is @grafana/scenes?
+```mermaid
+flowchart LR
+  subgraph app[Hostmap app]
+    nodes[Nodes page] -- table link --> node[Node page<br/>Overview / Pods]
+    packing[Packing page] -- table link --> node
+  end
+  nodes -- VizPanel --> panel[Hostmap panel plugin]
+  packing -- VizPanel --> panel
+  app -- PromQL --> prom[(Prometheus)]
+  prom --- ne[node-exporter]
+  prom --- ksm[kube-state-metrics]
+  prom --- cad[cAdvisor]
+```
 
-[@grafana/scenes](https://github.com/grafana/scenes) is a framework to enable versatile app plugins implementation. It provides an easy way to build apps that resemble Grafana's dashboarding experience, including template variables support, versatile layouts, panels rendering and more.
+Every metric is a PromQL query returning one series per node with a `node` label (`src/metrics.ts`). node-exporter series get their `node` label from the configurable instance label. The query is then joined with `kube_node_labels` to apply the filters and add the group-by label.
 
-To learn more about @grafana/scenes usage please refer to the [documentation](https://grafana.com/developers/scenes)
+## Dev server
 
-## What does this template contain?
+`npm run server` starts Grafana with:
 
-1. An example of a simple scene. See [Home scene](./src/pages/Home/Home.tsx)
-1. An example of a scene with tabs. See [Scene with tabs](./src/pages/WithTabs/WithTabs.tsx)
-1. An example of a scene with drill down. See [Scene with drill down](./src/pages/WithDrilldown/WithDrilldown.tsx)
+- the app, built from `dist/`,
+- the Hostmap panel, installed from its GitHub release,
+- Prometheus, scraping `devenv/fake-cluster/exporter.py`: a fake 29-node GKE-like cluster that serves node-exporter, kube-state-metrics and cAdvisor series.
 
-### Frontend
+Open http://localhost:3000/a/sbordeyne-hostmap-app/nodes. Rates need about a minute of scrapes before they show.
+
+## Getting started
 
 1. Install dependencies
 
@@ -61,7 +75,7 @@ To learn more about @grafana/scenes usage please refer to the [documentation](ht
    npm run server
 
    # If you wish to start a certain Grafana version. If not specified will use latest by default
-   GRAFANA_VERSION=11.3.0 npm run server
+   GRAFANA_VERSION=13.3.0 npm run server
 
    # Starts the tests
    npm run e2e
