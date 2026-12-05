@@ -3,3 +3,25 @@ services:
     extends:
       file: .config/docker-compose-base.yaml
       service: grafana
+    environment:
+      # The app draws its node maps with the Hostmap panel, installed from its GitHub release.
+      GF_PLUGINS_PREINSTALL_SYNC: sbordeyne-hostmap-panel@0.3.2@https://github.com/sbordeyne/sbordeyne-hostmap-panel/releases/download/v0.3.2/sbordeyne-hostmap-panel-0.3.2.zip
+      GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS: sbordeyne-hostmap-app,sbordeyne-hostmap-panel
+    depends_on:
+      - prometheus
+
+  prometheus:
+    image: prom/prometheus:v3.7.3
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=1d
+    volumes:
+      - ./devenv/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - fake-cluster
+
+  fake-cluster:
+    image: python:3.13-alpine
+    command: ['python', '-u', '/app/exporter.py']
+    volumes:
+      - ./devenv/fake-cluster:/app:ro

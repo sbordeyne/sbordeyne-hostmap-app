@@ -1,0 +1,9 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: fake-cluster
+    # The exporter sets job/instance itself, like a real multi-target setup.
+    honor_labels: true
+    static_configs:
+      - targets: ['fake-cluster:9100']
